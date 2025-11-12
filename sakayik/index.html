@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sana Özel - İnteraktif Buket 💐</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', 'Times New Roman', serif;
+            background: linear-gradient(135deg, #d4b5b8 0%, #e8d5d8 50%, #c9a8ab 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+
+        body.buket-acildi {
+            cursor: default;
+        }
+
+        #talimat {
+            position: fixed;
+            top: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(139, 0, 0, 0.92);
+            color: white;
+            padding: 16px 35px;
+            border-radius: 50px;
+            font-size: 19px;
+            font-weight: 600;
+            z-index: 100;
+            box-shadow: 0 8px 25px rgba(139, 0, 0, 0.45);
+            transition: all 0.6s ease;
+            text-align: center;
+            backdrop-filter: blur(10px);
+        }
+
+        #talimat.gizle {
+            opacity: 0;
+            transform: translateX(-50%) translateY(-20px);
+            pointer-events: none;
+        }
+
+        #buket-konteyner {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            max-width: 700px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            z-index: 1;
+        }
+
+        #buket-gorseli {
+            max-width: 100%;
+            max-height: 85vh;
+            width: auto;
+            height: auto;
+            display: block;
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-in-out;
+            cursor: pointer;
+            filter: drop-shadow(0 15px 40px rgba(0, 0, 0, 0.3));
+        }
+
+        #buket-gorseli.aciliyor {
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        #buket-gorseli.acildi {
+            opacity: 1;
+            transform: scale(1);
+            animation: buketAcilma 1s ease-out;
+        }
+
+        @keyframes buketAcilma {
+            0% {
+                opacity: 0;
+                transform: scale(0.9) rotate(-2deg);
+            }
+            60% {
+                transform: scale(1.03) rotate(1deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) rotate(0deg);
+            }
+        }
+
+        #buket-gorseli:hover {
+            transform: scale(1.02);
+        }
+
+        body.buket-acildi #buket-gorseli:hover {
+            filter: drop-shadow(0 20px 50px rgba(139, 0, 0, 0.4)) brightness(1.05);
+        }
+
+        #overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.65);
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.4s ease;
+            backdrop-filter: blur(8px);
+        }
+
+        #overlay.goster {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #mesaj-kutusu {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.85);
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 248, 248, 0.98) 100%);
+            backdrop-filter: blur(20px);
+            padding: 55px 65px;
+            border-radius: 30px;
+            box-shadow: 0 25px 70px rgba(139, 0, 0, 0.6);
+            max-width: 650px;
+            width: 92%;
+            z-index: 1001;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            border: 5px solid #8B0000;
+        }
+
+        #mesaj-kutusu.goster {
+            opacity: 1;
+            visibility: visible;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        #mesaj-metni {
+            font-size: 30px;
+            color: #5a0a0a;
+            line-height: 1.7;
+            margin-bottom: 38px;
+            text-align: center;
+            font-weight: 700;
+            text-shadow: 2px 2px 6px rgba(139, 0, 0, 0.12);
+            min-height: 85px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: mesajGiris 0.6s ease-out;
+        }
+
+        @keyframes mesajGiris {
+            0% {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        #mesaj-kapat {
+            display: block;
+            margin: 0 auto;
+            padding: 15px 45px;
+            background: linear-gradient(135deg, #8B0000 0%, #a52a2a 100%);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 19px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 22px rgba(139, 0, 0, 0.45);
+            font-family: 'Georgia', serif;
+        }
+
+        #mesaj-kapat:hover {
+            background: linear-gradient(135deg, #a52a2a 0%, #8B0000 100%);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(139, 0, 0, 0.55);
+        }
+
+        #mesaj-kapat:active {
+            transform: translateY(0);
+        }
+
+        .kalp-efekti {
+            position: fixed;
+            pointer-events: none;
+            font-size: 35px;
+            animation: kalpAnimasyon 1.8s ease-out forwards;
+            z-index: 999;
+        }
+
+        @keyframes kalpAnimasyon {
+            0% {
+                transform: translate(0, 0) scale(0.4) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--x), var(--y)) scale(1.6) rotate(var(--rotate, 0deg));
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #buket-konteyner {
+                max-width: 95%;
+            }
+
+            #buket-gorseli {
+                max-height: 75vh;
+            }
+
+            #mesaj-kutusu {
+                padding: 40px 35px;
+                max-width: 90%;
+            }
+
+            #mesaj-metni {
+                font-size: 24px;
+                min-height: 70px;
+            }
+
+            #talimat {
+                font-size: 15px;
+                padding: 14px 25px;
+                top: 20px;
+                max-width: 90%;
+            }
+
+            #mesaj-kapat {
+                padding: 13px 35px;
+                font-size: 17px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            #mesaj-metni {
+                font-size: 20px;
+                line-height: 1.6;
+            }
+
+            #mesaj-kutusu {
+                padding: 35px 25px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="talimat">🌹 Bukete tıklayın ve sürprizi keşfedin 🌹</div>
+    
+    <div id="buket-konteyner">
+        <img id="buket-gorseli" src="kapali_sakayik.webp" alt="Bordo Şakayık Buketi">
+    </div>
+
+    <div id="overlay"></div>
+
+    <div id="mesaj-kutusu">
+        <p id="mesaj-metni"></p>
+        <button id="mesaj-kapat">Kapat ❤️</button>
+    </div>
+
+    <script>
+        const sevgiMesajlari = [
+            "Seninle geçen her an, kalbimde sonsuzluk kadar yer tutuyor ❤️",
+            "Gözlerindeki o pırıltı, benim için yıldızlardan daha kıymetli 🤍",
+            "Sen benim hayatımın en güzel şiiri, en derin nefesisin ❤️",
+            "Kalbim senin adını her atışında bir kez daha fısıldıyor 🤍",
+            "Seninle olmak, rüyalarımın bile ötesinde bir gerçeklik ❤️",
+            "Her sabah seninle uyanmak, bana yeniden doğmak gibi geliyor 🤍",
+            "Sessizliğinde bile seninle konuşabiliyorum, bu saf aşk ❤️",
+            "Gözlerinin derinliğinde kaybolmak, en sevdiğim yolculuk 🤍",
+            "Senin için attığım her nefes, bir sevgi şarkısı gibi ❤️",
+            "Ellerini tuttuğumda, tüm dünya anlamını buluyor 🤍",
+            "Sen benim için yazılmış en güzel aşk destanısın ❤️",
+            "Seninle paylaştığım her sessizlik bile bin kelimeden güzel 🤍",
+            "Kalbim sadece seninle huzur buluyor, sadece seninle ❤️",
+            "Her gün seni daha çok seviyorum ve bu sonsuzluğa doğru gidiyor 🤍",
+            "Seninle yan yana yürümek, cennette gezmek gibi bir şey ❤️",
+            "Gözlerine baktığımda evimi görüyorum, huzurumu buluyorum 🤍",
+            "Sen benim kalbimin en değerli sakiniysin ❤️",
+            "Seninle geçirdiğim anlar, hayatımın en kıymetli hazinesi 🤍",
+            "Her dokunuşunda ruhum senin oluveriyor yeniden ❤️",
+            "Seninle olmak, hayatın en mükemmel hali 🤍",
+            "Kalbimin her köşesinde senin izin var, her yerinde ❤️",
+            "Seninle tanışmak, kaderin bana verdiği en büyük armağan 🤍",
+            "Gözlerindeki ışık, karanlık gecelerimin en parlak yıldızı ❤️",
+            "Sen benim için vazgeçilmez değil, imkansız olansın 🤍",
+            "Seninle aşık olmak her gün yeniden, her gün daha derinden ❤️",
+            "Kalbim senin için atıyor ve başka hiçbir şey için atmıyor 🤍",
+            "Sen benim en güzel hikayem, en tatlı melodim ❤️",
+            "Seninle gülmek, yaşamın en büyük zevki 🤍",
+            "Her anımda varsın, her düşümde, her hayalimde ❤️",
+            "Seninle bir ömür yetmez, sonsuzluk bile az gelir 🤍",
+            "Kalbimin ritmi sadece senin adınla uyum içinde ❤️",
+            "Gözlerinde gördüğüm o sevgi, benim en büyük gücüm 🤍",
+            "Sen benim ruhumu tamamlayan tek parçasın ❤️",
+            "Seninle her gün aşkı yeniden öğreniyorum, yeniden yaşıyorum 🤍",
+            "Kalbim seninle dolu, senin sevginle taşıyor ❤️",
+            "Seninle geçen her saniye, ebediyete giden bir adım 🤍",
+            "Sen benim için düşünülen en güzel hayalsin ❤️",
+            "Gözlerindeki o bakış, beni sonsuza kadar sevdiğini söylüyor 🤍",
+            "Seninle olmak, yaşamanın en derin anlamı ❤️",
+            "Kalbim senin için çarpıyor ve asla durmayacak 🤍",
+            "Sen benim en saf, en derin, en gerçek aşkımsın ❤️",
+            "Seninle her an özel, her an eşsiz, her an mucize 🤍",
+            "Gözlerinin içine baktığımda geleceğimi görüyorum ❤️",
+            "Sen benim kalbimin tek ve gerçek sahibisin 🤍",
+            "Seninle geçirdiğim her dakika, ömrümün en değerli zamanı ❤️",
+            "Kalbim senin sevginle ışıldıyor, senin varlığınla parlıyor 🤍",
+            "Sen benim için yazılan en romantik şiirsin ❤️",
+            "Seninle aşık olmak, hayatın en güzel serüveni 🤍",
+            "Gözlerinde kaybolmak, benim en büyük tutkum ❤️",
+            "Sen benim ruhuma dokunan tek kişisin 🤍",
+            "Seninle her nefes, bir aşk itirafı gibi ❤️",
+            "Kalbimin en derin yerinde sadece senin adın var 🤍",
+            "Sen benim için vazgeçilmez, unutulmazsan ❤️",
+            "Seninle gülmek, ağlamak, yaşamak... Her şey mükemmel 🤍",
+            "Gözlerindeki mutluluk, benim en büyük başarım ❤️",
+            "Sen benim kalbimin en güzel melodisisin 🤍",
+            "Seninle geçen her an, sonsuzluğa dokunuyor ❤️",
+            "Kalbim senin sevginle dolup taşıyor, her gün biraz daha 🤍",
+            "Sen benim en derin duygularımın en güzel ifadesisin ❤️",
+            "Seninle olmak, ruhumu özgürleştiriyor 🤍",
+            "Gözlerinin içinde kaybolmak, en güzel maceramız ❤️",
+            "Sen benim kalbimin tek ve ebedi kraliçesisin 🤍",
+            "Seninle her gün aşkı yeniden keşfediyorum ❤️",
+            "Kalbim senin için çarpmaktan mutlu, senin için atmaktan gururlu 🤍",
+            "Sen benim en güzel rüyam, en tatlı gerçeğim ❤️",
+            "Seninle geçirdiğim anlar, ömrümün en kıymetli mücevherleri 🤍",
+            "Gözlerindeki sevgi, benim en büyük hazinem ❤️",
+            "Sen benim ruhuma işleyen tek isimsin 🤍",
+            "Seninle her an yaşamaya değer, her an özel ❤️",
+            "Kalbim senin varlığınla huzur buluyor, senin sevginle iyileşiyor 🤍",
+            "Sen benim en derin aşkım, en saf duygum ❤️",
+            "Seninle gülmek, yaşamın en tatlı anı 🤍",
+            "Gözlerinde gördüğüm gelecek, benim tek hayalim ❤️",
+            "Sen benim kalbimin en değerli misafirisin 🤍",
+            "Seninle her nefes bir şiir, her an bir masal ❤️",
+            "Kalbim senin adınla uyanıyor, senin sevginle uyuyor 🤍",
+            "Sen benim için yazılmış en güzel aşk hikayesisin ❤️",
+            "Seninle olmak, hayatın en mükemmel hissi 🤍",
+            "Gözlerinin derinliğinde sonsuzluğu buluyorum ❤️",
+            "Sen benim ruhumu aydınlatan tek ışıksın 🤍",
+            "Seninle geçen her saniye, ebediyete uzanan bir köprü ❤️",
+            "Kalbim senin sevginle dolup taşıyor, her gün biraz daha çok 🤍",
+            "Sen benim en saf, en temiz, en gerçek sevgimsin ❤️",
+            "Seninle her an bir mucize, her gün bir hediye 🤍",
+            "Gözlerindeki o pırıltı, benim yaşama sebebim ❤️",
+            "Sen benim kalbimin en derin sırrısın 🤍",
+            "Seninle aşık olmak, her gün yeniden doğmak gibi ❤️",
+            "Kalbim sadece senin için atıyor ve başka hiçbir şey için atmayacak 🤍",
+            "Sen benim için düşünülen en mükemmel planın ürünüsün ❤️",
+            "Seninle geçirdiğim her dakika, bir ömür kadar değerli 🤍",
+            "Gözlerinde gördüğüm aşk, benim en büyük mutluluğum ❤️",
+            "Sen benim ruhuma işleyen tek sevdasın 🤍",
+            "Seninle her gün, bir öncekinden daha güzel ❤️",
+            "Kalbim senin varlığınla anlam buluyor, senin sevginle dolup taşıyor 🤍",
+            "Sen benim en derin hissim, en güzel duygum ❤️",
+            "Seninle olmak, cennetin kendisi 🤍",
+            "Gözlerinin içinde kaybolmak, en güzel serüvenim ❤️",
+            "Sen benim kalbimin tek ve gerçek aşkısın 🤍",
+            "Seninle her nefes bir aşk şarkısı gibi ❤️",
+            "Kalbim senin sevginle ışıldıyor ve asla sönmeyecek 🤍"
+        ];
+
+        let buketAcildi = false;
+        const buketGorseli = document.getElementById('buket-gorseli');
+        const mesajKutusu = document.getElementById('mesaj-kutusu');
+        const mesajMetni = document.getElementById('mesaj-metni');
+        const mesajKapat = document.getElementById('mesaj-kapat');
+        const overlay = document.getElementById('overlay');
+        const talimat = document.getElementById('talimat');
+
+        function buketAc() {
+            if (buketAcildi) return;
+            
+            buketAcildi = true;
+            document.body.classList.add('buket-acildi');
+            talimat.classList.add('gizle');
+            
+            buketGorseli.classList.add('aciliyor');
+            
+            setTimeout(() => {
+                buketGorseli.src = 'acik_sakayik.webp';
+                buketGorseli.classList.remove('aciliyor');
+                buketGorseli.classList.add('acildi');
+                
+                kalpPatlamasi(buketGorseli, 8);
+            }, 400);
+
+            setTimeout(() => {
+                talimat.textContent = '💝 Şimdi çiçeklere tıklayarak mesajları okuyabilirsiniz 💝';
+                talimat.classList.remove('gizle');
+                
+                setTimeout(() => {
+                    talimat.classList.add('gizle');
+                }, 5000);
+            }, 2500);
+        }
+
+        function kalpPatlamasi(element, adet = 5) {
+            const rect = element.getBoundingClientRect();
+            const merkezX = rect.left + rect.width / 2;
+            const merkezY = rect.top + rect.height / 2;
+
+            for (let i = 0; i < adet; i++) {
+                setTimeout(() => {
+                    const kalp = document.createElement('div');
+                    kalp.className = 'kalp-efekti';
+                    kalp.textContent = ['❤️', '💕', '💖', '💗', '💝', '💞'][i % 6];
+                    
+                    kalp.style.left = merkezX + 'px';
+                    kalp.style.top = merkezY + 'px';
+                    
+                    const aci = (Math.PI * 2 * i) / adet + (Math.random() - 0.5) * 0.5;
+                    const mesafe = 120 + Math.random() * 60;
+                    kalp.style.setProperty('--x', Math.cos(aci) * mesafe + 'px');
+                    kalp.style.setProperty('--y', Math.sin(aci) * mesafe + 'px');
+                    kalp.style.setProperty('--rotate', (Math.random() * 720 - 360) + 'deg');
+                    
+                    document.body.appendChild(kalp);
+                    
+                    setTimeout(() => kalp.remove(), 1800);
+                }, i * 80);
+            }
+        }
+
+        function mesajGoster() {
+            if (!buketAcildi || overlay.classList.contains('goster')) return;
+            
+            const mesajIndex = Math.floor(Math.random() * sevgiMesajlari.length);
+            mesajMetni.textContent = sevgiMesajlari[mesajIndex];
+            
+            overlay.classList.add('goster');
+            mesajKutusu.classList.add('goster');
+        }
+
+        function mesajKutusuKapat() {
+            mesajKutusu.classList.remove('goster');
+            overlay.classList.remove('goster');
+        }
+
+        document.body.addEventListener('click', function(e) {
+            if (!buketAcildi && !e.target.closest('#mesaj-kutusu')) {
+                buketAc();
+            }
+        });
+
+        buketGorseli.addEventListener('click', function(e) {
+            if (buketAcildi) {
+                e.stopPropagation();
+                kalpPatlamasi(buketGorseli, 6);
+                mesajGoster();
+            }
+        });
+
+        mesajKapat.addEventListener('click', function(e) {
+            e.stopPropagation();
+            mesajKutusuKapat();
+        });
+
+        overlay.addEventListener('click', mesajKutusuKapat);
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && mesajKutusu.classList.contains('goster')) {
+                mesajKutusuKapat();
+            }
+        });
+    </script>
+</body>
+</html>
